@@ -154,4 +154,108 @@ __weak typeof(self) weakSelf = self;
                  // 提示错误码
             }
 }];
+```    
+### Demo部分(使用此sdk的一个demo，详情可参考KSVSDemo工程)    
+* DemoNetworkService包含了获取手机验证码、验证码登录、退出登录、获取个人信息、更新个人信息几个API
+#### API使用说明    
+* 获取手机验证码    
+``` 
+/**
+ * @abstract 获取手机验证码
+ * @param mobile 手机号
+ * @param complete 请求结束的回调
+ */
++ (void)fetchVerificationCodeWithMobile:(NSString *)mobile
+               complete:(void(^)(DemoVerificationCodeResponse *response, DemoError *demoError))complete;
+
+调用示例：
+[DemoNetworkService fetchVerificationCodeWithMobile:_mobileTextField.text complete:^(DemoVerificationCodeResponse *response, DemoError *demoError) {
+     if (!demoError) {
+         // 获取验证码成功
+     } else {
+         // 获取验证码失败
+     }
+}];
+```    
+* 验证码登录    
+``` 
+/**
+ * @abstract 用手机号和验证码登录
+ * @param mobile 手机号
+ * @param verCode 验证码
+ * @param complete 登录请求结束的回调
+ */
++ (void)loginWithMobile:(NSString *)mobile
+                verCode:(NSString *)verCode
+               complete:(void(^)(DemoVerificationCodeLoginResponse *response, DemoError *demoError))complete;
+
+调用示例：
+[DemoNetworkService loginWithMobile:_mobileTextField.text verCode:_verCodeTextField.text 
+     complete:^(DemoVerificationCodeLoginResponse *response, DemoError *demoError) {
+        if (!demoError) {
+            // 登录成功
+        } else {
+            // 登录失败
+        }
+     }];
+```    
+* 退出登录    
+``` 
+/**
+ * @abstract 退出登录
+ * @param complete 退出登录请求结束的回调
+ */
++ (void)loginOutComplete:(void(^)(DemoLoginOutResponse *response, DemoError *demoError))complete;
+
+调用示例：
+[DemoNetworkService loginOutComplete:^(DemoLoginOutResponse *response, DemoError *demoError) {
+        if (!demoError) {
+            // 退出登录成功
+            [[NSNotificationCenter defaultCenter] postNotificationName:kDemoLoginTokenExpiredNotification object:nil];
+        } else {
+            // 退出登录失败
+        }
+    }];
+```    
+* 获取个人信息（登录状态调用）    
+``` 
+/**
+ * @abstract 获取个人信息
+ */
++ (void)fetchProfileWithComplete:(void(^)(DemoProfileResponse *response, DemoError *demoError))complete;
+
+调用示例：
+[DemoNetworkService fetchProfileWithComplete:^(DemoProfileResponse *response, DemoError *demoError) {
+        [MBProgressHUD hideHUDForView:self.view animated:YES];
+        typeof(weakSelf) strongSelf = weakSelf;
+        if (!demoError) {
+            // 获取个人信息成功（可以在这里更新个人信息）
+        } else {
+            // 获取个人信息失败
+        }
+    }];
+```    
+* 更新个人信息    
+``` 
+/**
+ * @abstract 更新个人信息
+ * @param headUrlPath 用户头像地址
+ * @param nickname 用户昵称
+ * @param gender 用户性别（true:女，false:男）
+ * @param complete 更新请求结束后的回调
+ */
++ (void)updateProfileWithHeadUrlPath:(NSString *)headUrlPath
+                       nickname:(NSString *)nickname
+                         gender:(BOOL)gender
+                       complete:(void(^)(DemoUpdateProfileResponse *response, DemoError *demoError))complete;
+
+调用示例：
+[DemoNetworkService updateProfileWithHeadUrlPath:@"headUrlPath" nickname:@"nickName" gender:YES 
+    complete:^(DemoUpdateProfileResponse *response, DemoError *demoError) {
+        if (!demoError) {
+            // 更新个人信息成功
+        } else {
+            // 更新个人信息失败
+        }
+    }];
 ```
